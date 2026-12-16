@@ -269,7 +269,7 @@ async function sausageSlide(){
    Only the score is stored: no names, no accounts. Players see where they rank, nothing about other people.
    Fill these in after creating the database (see leaderboard-setup.sql).
    While they are empty the popup shows clearly-labelled example scores. */
-const LB = { url: "", key: "" };
+const LB = { url: "https://pteqaqvkjopdzqzpoxoi.supabase.co", key: "sb_publishable_c3_hVfA4uAMBpPzlWbxC8g__32h8gtw" };
 const PREVIEW = !isNaN(override);                       // ?day=N previews never touch the real board
 const LBKEY = "d" + (PREVIEW ? override : dayNum) + "q" + QUESTIONS.indexOf(Q);
 const LIVE = !!(LB.url && LB.key) && !PREVIEW;
