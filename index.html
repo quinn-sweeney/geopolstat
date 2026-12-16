@@ -274,7 +274,7 @@ const PREVIEW = !isNaN(override);                       // ?day=N previews never
 const LBKEY = "d" + (PREVIEW ? override : dayNum) + "q" + QUESTIONS.indexOf(Q);
 const LIVE = !!(LB.url && LB.key) && !PREVIEW;
 const SUBMITTED = STORE + ":lb";
-const lbH = { apikey: LB.key, Authorization: "Bearer " + LB.key };
+const lbH = LB.key.startsWith("eyJ") ? { apikey: LB.key, Authorization: "Bearer " + LB.key } : { apikey: LB.key };
 const lbQ = "/rest/v1/scores?qkey=eq." + encodeURIComponent(LBKEY);
 const sentAlready = () => { try { return !!localStorage.getItem(SUBMITTED); } catch(e){ return false; } };
 async function lbCount(extra){
