@@ -83,7 +83,7 @@ footer{color:var(--mute);font-size:.85rem;border-top:1px solid var(--rule);paddi
     <img id="picimg" alt="" hidden>
   </figure>
   <p class="credit" id="credit"></p>
-  <p class="sub">Aim to get the number one position. You have three guesses, and each one scores its rank (1st = 1 point). Not on the list (<span id="cnt"></span> countries ranked) = 100 points. Find the number one position and 15 points come off your total. Lowest score wins.<span id="tie"></span></p>
+  <p class="sub">Aim to get the number one position. You have three guesses, and each one scores its rank (1st = 1 point). Not on the list (<span id="cnt"></span> countries ranked) = 100 points. Lowest score wins.<span id="tie"></span></p>
 
   <div class="meta"><span id="left"></span><span id="score"></span></div>
   <div class="wrap"><div class="stage"><ol id="board" aria-label="Ranking"></ol></div><div id="sausage" aria-hidden="true"></div></div>
@@ -168,9 +168,7 @@ try { const s = JSON.parse(localStorage.getItem(STORE)); if (Array.isArray(s)) g
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(guesses)); } catch(e){} };
 
 const ordinal = n => { const s=["th","st","nd","rd"], v=n%100; return n+(s[(v-20)%10]||s[v]||s[0]); };
-const FIRST_BONUS = 15;                                   // points taken off for finding the number one position
-const hasFirst = () => guesses.some(g=>g.pos===1);
-const total = () => guesses.reduce((t,g)=>t+g.pts,0) - (hasFirst() ? FIRST_BONUS : 0);
+const total = () => guesses.reduce((t,g)=>t+g.pts,0);
 const done = () => guesses.length >= MAX;
 
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -211,14 +209,14 @@ function render(justAdded){
     stage.scrollTo({top: li.offsetTop - (stage.clientHeight - li.offsetHeight)/2, behavior: reduceMotion ? "auto" : "smooth"});
   }
   $("left").textContent = done() ? "Game over" : (MAX-guesses.length)+" of "+MAX+" guesses left";
-  $("score").textContent = guesses.length ? "Score: "+total()+(hasFirst()?" (includes \u221215 for 1st place)":"") : "";
+  $("score").textContent = guesses.length ? "Score: "+total() : "";
   $("in").disabled = $("go").disabled = done();
 
   if (done()){
     const t=total();
     $("result").style.display="block";
     $("rt").textContent = "You scored "+t;
-    $("rp").textContent = (hasFirst() ? "That includes \u221215 for finding the number one position. " : "")+"Lowest is best. A new question arrives tomorrow.";
+    $("rp").textContent = "Lowest is best. A new question arrives tomorrow.";
   }
 }
 
@@ -269,17 +267,20 @@ async function sausageSlide(){
    Only the score is stored: no names, no accounts. Players see where they rank, nothing about other people.
    Fill these in after creating the database (see leaderboard-setup.sql).
    While they are empty the popup shows clearly-labelled example scores. */
-const LB = { url: "https://pteqaqvkjopdzqzpoxoi.supabase.co", key: "sb_publishable_c3_hVfA4uAMBpPzlWbxC8g__32h8gtw" };
+const LB = { url: "", key: "" };
 const PREVIEW = !isNaN(override);                       // ?day=N previews never touch the real board
 const LBKEY = "d" + (PREVIEW ? override : dayNum) + "q" + QUESTIONS.indexOf(Q);
 const LIVE = !!(LB.url && LB.key) && !PREVIEW;
 const SUBMITTED = STORE + ":lb";
-const lbH = LB.key.startsWith("eyJ") ? { apikey: LB.key, Authorization: "Bearer " + LB.key } : { apikey: LB.key };
+const lbH = LB.key.startsWith("eyJ") ? { apikey: LB.key, Authorization: "Bearer " + LB.key } : { apikey: LB.key };   // new-style sb_publishable keys go in apikey only
 const lbQ = "/rest/v1/scores?qkey=eq." + encodeURIComponent(LBKEY);
 const sentAlready = () => { try { return !!localStorage.getItem(SUBMITTED); } catch(e){ return false; } };
 async function lbCount(extra){
   const r = await fetch(LB.url + lbQ + "&select=id" + (extra||""), {headers: {...lbH, Prefer: "count=exact", Range: "0-0"}});
-  const c = r.headers.get("content-range"); return c ? parseInt(c.split("/")[1],10) : null;
+  if (!r.ok && r.status !== 416){ let m=""; try { m=(await r.text()).slice(0,140); } catch(e){} throw new Error("HTTP "+r.status+" "+m); }
+  const c = r.headers.get("content-range");
+  if (!c) throw new Error("No Content-Range header returned");
+  return parseInt(c.split("/")[1],10);
 }
 /* score ranges: below 0 | 0-10 | 10-20 | 20-30 | 30-40 | 40-50 | 50 and over */
 const BUCKETS = ["-10\u20130","0\u201310","10\u201320","20\u201330","30\u201340","40\u201350","50\u2013100+"];
@@ -328,7 +329,7 @@ async function openBoard(){
     const all = counts.reduce((a,b)=>a+b,0);
     drawChart(counts, mine);
     $("lbstatus").textContent = "You ranked "+ordinal(better+1)+" of "+all+" games played.";
-  } catch(e){ $("lbstatus").textContent = "Couldn\u2019t load the chart right now."; }
+  } catch(e){ console.error("Leaderboard:", e); $("lbstatus").textContent = "Couldn\u2019t load the chart right now. (" + String(e.message||e).slice(0,160) + ")"; }
 }
 let submitting = null;
 function autoSubmit(){                       // runs once per finished game, no button needed
@@ -337,8 +338,8 @@ function autoSubmit(){                       // runs once per finished game, no 
   submitting = fetch(LB.url + "/rest/v1/scores", {method:"POST",
       headers:{...lbH,"Content-Type":"application/json",Prefer:"return=minimal"},
       body: JSON.stringify({qkey:LBKEY,score:total()})})
-    .then(r=>{ if(!r.ok) throw new Error("post"); try { localStorage.setItem(SUBMITTED,"1"); } catch(e){} })
-    .catch(()=>{ submitting = null; });       // leave unsent; retried next visit
+    .then(async r=>{ if(!r.ok) throw new Error("HTTP "+r.status+" "+(await r.text()).slice(0,140)); try { localStorage.setItem(SUBMITTED,"1"); } catch(e){} })
+    .catch(e=>{ console.error("Leaderboard submit:", e); submitting = null; });       // leave unsent; retried next visit
   return submitting;
 }
 $("lbx").addEventListener("click", ()=>$("lbd").close());
