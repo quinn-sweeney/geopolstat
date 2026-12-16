@@ -5,28 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GeopolStat – the daily geopolitical ranking game</title>
 <meta name="description" content="One ranking question a day. Name the top three countries in three guesses. Lowest score wins.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --ink:#12263a; --paper:#eaf0f4; --panel:#f8fbfd; --rule:#b8c7d3; --mute:#6b7f90;
-  --sea:#1f6f8b; --gold:#c98a0a; --miss:#8a3b3b; --hid:#d5dfe7;
-  --serif:"Newsreader",Georgia,"Times New Roman",serif;
-  --sans:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;
-}
-@media (prefers-color-scheme:dark){
-  :root{--ink:#e6eef4; --paper:#0e1a26; --panel:#142535; --rule:#2b4155; --mute:#8aa0b2;
-        --sea:#5fb6d3; --gold:#e5a93a; --miss:#d98a8a; --hid:#1d3144;}
+  --ink:#000; --paper:#fff; --panel:#fff; --rule:#ccc; --mute:#4a4a4a;
+  --sea:#1f6f8b; --gold:#c98a0a; --miss:#b3261e; --hid:#e2e2e2;
+  --serif:Arial,Helvetica,sans-serif;
+  --sans:Arial,Helvetica,sans-serif;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--paper);color:var(--ink);font:400 1.05rem/1.45 var(--sans);min-height:100vh}
+body{background:var(--paper);color:var(--ink);font:400 1.05rem/1.45 Arial,Helvetica,sans-serif;min-height:100vh}
 main{max-width:640px;margin:0 auto;padding:1.5rem 1rem 3rem}
 header{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:.5rem}
 .brand{font:700 1.5rem/1 var(--serif);letter-spacing:.01em}
 .date{color:var(--mute);font-size:.95rem}
-h1{font:700 clamp(1.7rem,6vw,2.4rem)/1.12 var(--serif);margin:1.4rem 0 .4rem}
+h1{font:700 clamp(1.9rem,7vw,2.7rem)/1.1 var(--serif);margin:1.4rem 0 .3rem}
+h2{font:700 1.2rem/1.25 var(--serif);margin:0 0 .6rem;padding-top:.7rem;border-top:1px solid var(--rule)}
+.pic{position:relative;width:100%;aspect-ratio:16/9;max-height:14rem;margin:.8rem 0 .3rem;border:2px dashed var(--rule);background:#f4f4f4;display:flex;align-items:center;justify-content:center;color:var(--mute);overflow:hidden}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pic.ok{border:2px solid var(--ink);aspect-ratio:auto;max-height:none;display:block}
+.pic.ok img{position:static;display:block;height:auto;max-height:18rem}
+li>span{min-width:0}
+li .name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.credit{color:var(--mute);font-size:.8rem;margin:0 0 1rem;min-height:.9rem}
 .sub{color:var(--mute);margin:0 0 1.2rem}
 form{display:flex;gap:.5rem}
 input[type=text]{flex:1;min-width:0;font:inherit;padding:.7rem .8rem;border:2px solid var(--ink);background:var(--panel);color:var(--ink);border-radius:2px}
@@ -36,7 +37,11 @@ button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
 #msg{min-height:1.5rem;margin:.6rem 0 1rem;color:var(--miss);font-weight:600}
 .meta{display:flex;justify-content:space-between;color:var(--mute);margin-bottom:.4rem}
 ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
-.stage{position:relative;max-height:calc(10 * (2.4rem + 1px) + 1px);overflow-y:auto;overflow-x:hidden;border-bottom:1px solid var(--rule);margin-bottom:1.2rem;overscroll-behavior:contain}
+.wrap{position:relative;overflow:hidden;border-bottom:1px solid var(--rule);margin-bottom:1.2rem}
+.stage.full{max-height:none;overflow:visible}
+.stage{position:relative;max-height:calc(10 * (2.4rem + 1px) + 1px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+#sausage{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:0 1rem;font:700 clamp(1.6rem,6vw,2.3rem)/1.1 var(--serif);color:var(--miss);pointer-events:none}
+.sr{position:absolute;left:-9999px}
 li{display:grid;grid-template-columns:2.4rem 1fr auto;align-items:center;gap:.6rem;padding:.55rem .2rem;border-bottom:1px solid var(--rule);height:calc(2.4rem + 1px)}
 li .n{font:700 1.15rem var(--serif);color:var(--mute)}
 li .bar{height:.95rem;background:var(--hid);border-radius:2px}
@@ -57,6 +62,12 @@ li.pop{animation:pop .35s ease-out}
 #result{display:none;border:2px solid var(--ink);background:var(--panel);padding:1rem;margin-bottom:1rem}
 #result h2{font:700 1.4rem var(--serif);margin:0 0 .3rem}
 #result p{margin:.2rem 0 .8rem}
+dialog{border:2px solid var(--ink);background:#fff;color:var(--ink);padding:1.2rem;width:min(94vw,34rem);font-family:Arial,Helvetica,sans-serif}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog h3{font:700 1.4rem Arial,Helvetica,sans-serif;margin:0 0 .4rem}
+dialog form{margin:.6rem 0}
+#lbchart svg{display:block;width:100%;height:auto;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+#lbstatus{color:var(--mute);min-height:1.3rem;margin:.3rem 0}
 footer{color:var(--mute);font-size:.85rem;border-top:1px solid var(--rule);padding-top:.8rem}
 </style>
 </head>
@@ -64,11 +75,18 @@ footer{color:var(--mute);font-size:.85rem;border-top:1px solid var(--rule);paddi
 <main>
   <header><span class="brand">GeopolStat</span><span class="date" id="date"></span></header>
 
-  <h1 id="q">Loading…</h1>
-  <p class="sub">Name the top three in three guesses. Each guess scores its rank (1st = 1 point). Not on the list = 100 points. Lowest score wins; the best possible is 6.</p>
+  <h1 id="head"></h1>
+  <h2 id="q"></h2>
+
+  <figure class="pic" id="pic" style="margin-inline:0">
+    <span id="ph">Funny picture goes here</span>
+    <img id="picimg" alt="" hidden>
+  </figure>
+  <p class="credit" id="credit"></p>
+  <p class="sub">Aim to get the number one position. You have three guesses, and each one scores its rank (1st = 1 point). Not on the list (<span id="cnt"></span> countries ranked) = 100 points. Find the number one position and 15 points come off your total. Lowest score wins.<span id="tie"></span></p>
 
   <div class="meta"><span id="left"></span><span id="score"></span></div>
-  <div class="stage"><ol id="board" aria-label="Ranking"></ol></div>
+  <div class="wrap"><div class="stage"><ol id="board" aria-label="Ranking"></ol></div><div id="sausage" aria-hidden="true"></div></div>
   <div class="guesses" id="guesses"></div>
 
   <form id="f" autocomplete="off">
@@ -82,30 +100,42 @@ footer{color:var(--mute);font-size:.85rem;border-top:1px solid var(--rule);paddi
   <section id="result">
     <h2 id="rt"></h2>
     <p id="rp"></p>
-    <button id="share" type="button">Copy result</button>
+    <button id="share" type="button">Copy result</button> <button id="lbbtn" type="button">Leaderboard</button>
   </section>
+
+  <dialog id="lbd" aria-labelledby="lbt">
+    <h3 id="lbt">How you ranked</h3>
+    <p class="sub" style="margin:0 0 .4rem">Games played today by score range. Lower is better.</p>
+    <p id="lbme"></p>
+    <p id="lbstatus" role="status"></p>
+    <div id="lbchart"></div>
+    <p><button id="lbx" type="button">Close</button></p>
+  </dialog>
 
   <footer id="src"></footer>
 </main>
 
 <script>
 /* ---------- DATA ----------
-   Lists are top 25 where the data allows (nuclear warheads: 9 states).
+   List length varies per question: it is simply however many countries the source ranks.
+   head = headline, q = the question (shown as "Daily: q").
    Military spending ranks 11-25 are best-effort: verify first.
    Each question: ranked list (best first), plus source and year.
    IMPORTANT: verify every list against its source before launch. */
 const QUESTIONS = [
-  {q:"Which countries have the largest populations?", src:"UN World Population Prospects", yr:2025,
+  {head:"Standing Room Only", q:"Which countries have the largest populations?", src:"UN World Population Prospects", yr:2025, img:"images/population.jpg", alt:"A very crowded place", credit:"",
    list:["India","China","United States","Indonesia","Pakistan","Nigeria","Brazil","Bangladesh","Russia","Ethiopia","Mexico","Japan","Egypt","Philippines","Democratic Republic of the Congo","Vietnam","Iran","Turkey","Germany","Thailand","United Kingdom","Tanzania","France","South Africa","Italy"]},
-  {q:"Which countries have the largest land area?", src:"CIA World Factbook / World Bank", yr:2024,
+  {head:"Room to Roam", q:"Which countries have the largest land area?", src:"CIA World Factbook / World Bank", yr:2024, img:"images/area.jpg", alt:"A very large map", credit:"",
    list:["Russia","Canada","United States","China","Brazil","Australia","India","Argentina","Kazakhstan","Algeria","Democratic Republic of the Congo","Saudi Arabia","Mexico","Indonesia","Sudan","Libya","Iran","Mongolia","Peru","Chad","Niger","Angola","Mali","South Africa","Colombia"]},
-  {q:"Which countries have the highest military spending?", src:"SIPRI Military Expenditure Database", yr:2024,
+  {head:"Expensive Hobbies", q:"Which countries have the highest military spending?", src:"SIPRI Military Expenditure Database", yr:2024, img:"images/military.jpg", alt:"A funny military picture", credit:"",
    list:["United States","China","Russia","Germany","India","United Kingdom","Saudi Arabia","Ukraine","France","Japan","South Korea","Israel","Italy","Poland","Australia","Canada","Spain","Turkey","Brazil","Netherlands","Algeria","Taiwan","Iran","Singapore","Mexico"]},
-  {q:"Which countries have the most nuclear warheads?", src:"Federation of American Scientists (estimates)", yr:2025,
-   list:["Russia","United States","China","France","United Kingdom","India","Pakistan","Israel","North Korea"]}
+  {head:"Handle With Care", q:"Which countries have the most nuclear warheads?", src:"Federation of American Scientists (estimates)", yr:2025, img:"images/nuclear.jpg", alt:"A funny nuclear picture", credit:"",
+   list:["Russia","United States","China","France","United Kingdom","India","Pakistan","Israel","North Korea"]},
+  {head:"Who's your (Gran)Daddy?", q:"Countries with the oldest average parent age", src:"UN World Population Prospects 2022, mean age of mothers at childbearing", yr:2021, unit:"yrs", img:"images/old_man.jpg", alt:"Three stock photos of older men looking tired in bed", credit:"",
+   list:[["South Korea", 32.5],["Ireland", 32.2],["Luxembourg", 32.2],["San Marino", 32.2],["Spain", 32.1],["Andorra", 32.0],["Switzerland", 32.0],["Italy", 32.0],["Liechtenstein", 31.9],["Singapore", 31.9],["Libya", 31.9],["Cyprus", 31.6],["Greece", 31.5],["Netherlands", 31.5],["Taiwan", 31.5],["Denmark", 31.4],["Japan", 31.4],["United Arab Emirates", 31.4],["Algeria", 31.4],["Portugal", 31.4],["Oman", 31.4],["Djibouti", 31.3],["Australia", 31.2],["Norway", 31.2],["Sweden", 31.2],["Germany", 31.1],["Canada", 31.1],["Finland", 31.0],["Tunisia", 31.0],["Monaco", 31.0],["Malaysia", 31.0],["Austria", 30.9],["Saudi Arabia", 30.9],["Belgium", 30.8],["Iceland", 30.7],["Rwanda", 30.7],["Israel", 30.7],["Burundi", 30.7],["New Zealand", 30.6],["Malta", 30.6],["France", 30.6],["United Kingdom", 30.6],["Comoros", 30.5],["Estonia", 30.5],["Brunei", 30.5],["Croatia", 30.4],["Tonga", 30.4],["Gambia", 30.4],["Slovenia", 30.4],["Morocco", 30.3],["Qatar", 30.2],["Lithuania", 30.1],["Senegal", 30.1],["Czechia", 30.1],["Montenegro", 30.0],["Kosovo", 30.0],["Latvia", 29.9],["Democratic Republic of the Congo", 29.9],["Mauritania", 29.9],["Bahrain", 29.9],["Yemen", 29.9],["Micronesia", 29.8],["Maldives", 29.8],["Hungary", 29.7],["South Sudan", 29.7],["Jordan", 29.6],["Poland", 29.6],["Sudan", 29.6],["Kiribati", 29.6],["United States", 29.6],["Ghana", 29.6],["Timor-Leste", 29.6],["Ethiopia", 29.5],["Guinea-Bissau", 29.5],["Kuwait", 29.5],["Haiti", 29.5],["Nigeria", 29.5],["Serbia", 29.5],["Sri Lanka", 29.5],["Eritrea", 29.5],["Lebanon", 29.4],["Samoa", 29.4],["Chile", 29.4],["Papua New Guinea", 29.4],["Syria", 29.3],["Chad", 29.3],["Somalia", 29.3],["Mongolia", 29.2],["Benin", 29.1],["Niger", 29.1],["Namibia", 29.1],["Bosnia and Herzegovina", 29.1],["Togo", 29.1],["Grenada", 29.0],["Solomon Islands", 29.0],["Tuvalu", 29.0],["Turkey", 29.0],["Myanmar", 29.0],["Mali", 28.9],["Iran", 28.9],["Guinea", 28.9],["Ivory Coast", 28.9],["Afghanistan", 28.9],["Burkina Faso", 28.9],["Albania", 28.9],["Angola", 28.9],["Congo", 28.8],["Iraq", 28.8],["Central African Republic", 28.8],["North Korea", 28.8],["Slovakia", 28.8],["Tanzania", 28.8],["China", 28.8],["Mauritius", 28.8],["Uganda", 28.8],["Palestine", 28.7],["Sao Tome and Principe", 28.7],["Bhutan", 28.7],["Argentina", 28.7],["Fiji", 28.7],["North Macedonia", 28.7],["Sierra Leone", 28.7],["Kazakhstan", 28.7],["Russia", 28.7],["Vanuatu", 28.7],["Philippines", 28.7],["Pakistan", 28.6],["Indonesia", 28.6],["Belarus", 28.6],["Palau", 28.6],["Zambia", 28.5],["Bahamas", 28.5],["Liberia", 28.5],["Kenya", 28.5],["Gabon", 28.5],["Botswana", 28.5],["Cameroon", 28.4],["Bolivia", 28.3],["Peru", 28.3],["Uruguay", 28.3],["Mozambique", 28.2],["Dominica", 28.1],["Romania", 28.1],["Georgia", 28.1],["Thailand", 28.1],["Equatorial Guinea", 28.1],["Ukraine", 28.0],["Kyrgyzstan", 28.0],["Eswatini", 28.0],["Saint Lucia", 28.0],["Saint Vincent and the Grenadines", 28.0],["Antigua and Barbuda", 28.0],["Malawi", 28.0],["Madagascar", 28.0],["Paraguay", 27.9],["Zimbabwe", 27.9],["Costa Rica", 27.9],["Guatemala", 27.9],["India", 27.9],["Jamaica", 27.9],["Lesotho", 27.9],["Moldova", 27.9],["Barbados", 27.9],["Turkmenistan", 27.9],["Suriname", 27.8],["Seychelles", 27.7],["Egypt", 27.7],["Trinidad and Tobago", 27.7],["Bulgaria", 27.7],["South Africa", 27.7],["Brazil", 27.7],["Marshall Islands", 27.6],["Saint Kitts and Nevis", 27.6],["Cabo Verde", 27.6],["Cambodia", 27.5],["Ecuador", 27.4],["Nauru", 27.4],["Uzbekistan", 27.4],["Vietnam", 27.4],["Armenia", 27.3],["Guyana", 27.2],["Honduras", 27.2],["Belize", 27.2],["El Salvador", 27.1],["Panama", 27.0],["Mexico", 27.0],["Colombia", 26.9],["Laos", 26.9],["Dominican Republic", 26.8],["Nicaragua", 26.6],["Tajikistan", 26.5],["Venezuela", 26.3],["Cuba", 26.1],["Nepal", 25.8],["Azerbaijan", 25.7],["Bangladesh", 25.7]]}
 ];
 
-const COUNTRIES = "Afghanistan|Albania|Algeria|Andorra|Angola|Antigua and Barbuda|Argentina|Armenia|Australia|Austria|Azerbaijan|Bahamas|Bahrain|Bangladesh|Barbados|Belarus|Belgium|Belize|Benin|Bhutan|Bolivia|Bosnia and Herzegovina|Botswana|Brazil|Brunei|Bulgaria|Burkina Faso|Burundi|Cabo Verde|Cambodia|Cameroon|Canada|Central African Republic|Chad|Chile|China|Colombia|Comoros|Congo|Costa Rica|Croatia|Cuba|Cyprus|Czechia|Democratic Republic of the Congo|Denmark|Djibouti|Dominica|Dominican Republic|Ecuador|Egypt|El Salvador|Equatorial Guinea|Eritrea|Estonia|Eswatini|Ethiopia|Fiji|Finland|France|Gabon|Gambia|Georgia|Germany|Ghana|Greece|Grenada|Guatemala|Guinea|Guinea-Bissau|Guyana|Haiti|Honduras|Hungary|Iceland|India|Indonesia|Iran|Iraq|Ireland|Israel|Italy|Ivory Coast|Jamaica|Japan|Jordan|Kazakhstan|Kenya|Kiribati|Kuwait|Kyrgyzstan|Laos|Latvia|Lebanon|Lesotho|Liberia|Libya|Liechtenstein|Lithuania|Luxembourg|Madagascar|Malawi|Malaysia|Maldives|Mali|Malta|Marshall Islands|Mauritania|Mauritius|Mexico|Micronesia|Moldova|Monaco|Mongolia|Montenegro|Morocco|Mozambique|Myanmar|Namibia|Nauru|Nepal|Netherlands|New Zealand|Nicaragua|Niger|Nigeria|North Korea|North Macedonia|Norway|Oman|Pakistan|Palau|Palestine|Panama|Papua New Guinea|Paraguay|Peru|Philippines|Poland|Portugal|Qatar|Romania|Russia|Rwanda|Saint Kitts and Nevis|Saint Lucia|Saint Vincent and the Grenadines|Samoa|San Marino|Sao Tome and Principe|Saudi Arabia|Senegal|Serbia|Seychelles|Sierra Leone|Singapore|Slovakia|Slovenia|Solomon Islands|Somalia|South Africa|South Korea|South Sudan|Spain|Sri Lanka|Sudan|Suriname|Sweden|Switzerland|Syria|Taiwan|Tajikistan|Tanzania|Thailand|Timor-Leste|Togo|Tonga|Trinidad and Tobago|Tunisia|Turkey|Turkmenistan|Tuvalu|Uganda|Ukraine|United Arab Emirates|United Kingdom|United States|Uruguay|Uzbekistan|Vanuatu|Vatican City|Venezuela|Vietnam|Yemen|Zambia|Zimbabwe".split("|");
+const COUNTRIES = "Afghanistan|Albania|Algeria|Andorra|Angola|Antigua and Barbuda|Argentina|Armenia|Australia|Austria|Azerbaijan|Bahamas|Bahrain|Bangladesh|Barbados|Belarus|Belgium|Belize|Benin|Bhutan|Bolivia|Bosnia and Herzegovina|Botswana|Brazil|Brunei|Bulgaria|Burkina Faso|Burundi|Cabo Verde|Cambodia|Cameroon|Canada|Central African Republic|Chad|Chile|China|Colombia|Comoros|Congo|Costa Rica|Croatia|Cuba|Cyprus|Czechia|Democratic Republic of the Congo|Denmark|Djibouti|Dominica|Dominican Republic|Ecuador|Egypt|El Salvador|Equatorial Guinea|Eritrea|Estonia|Eswatini|Ethiopia|Fiji|Finland|France|Gabon|Gambia|Georgia|Germany|Ghana|Greece|Grenada|Guatemala|Guinea|Guinea-Bissau|Guyana|Haiti|Honduras|Hungary|Iceland|India|Indonesia|Iran|Iraq|Ireland|Israel|Italy|Ivory Coast|Jamaica|Japan|Jordan|Kazakhstan|Kenya|Kiribati|Kosovo|Kuwait|Kyrgyzstan|Laos|Latvia|Lebanon|Lesotho|Liberia|Libya|Liechtenstein|Lithuania|Luxembourg|Madagascar|Malawi|Malaysia|Maldives|Mali|Malta|Marshall Islands|Mauritania|Mauritius|Mexico|Micronesia|Moldova|Monaco|Mongolia|Montenegro|Morocco|Mozambique|Myanmar|Namibia|Nauru|Nepal|Netherlands|New Zealand|Nicaragua|Niger|Nigeria|North Korea|North Macedonia|Norway|Oman|Pakistan|Palau|Palestine|Panama|Papua New Guinea|Paraguay|Peru|Philippines|Poland|Portugal|Qatar|Romania|Russia|Rwanda|Saint Kitts and Nevis|Saint Lucia|Saint Vincent and the Grenadines|Samoa|San Marino|Sao Tome and Principe|Saudi Arabia|Senegal|Serbia|Seychelles|Sierra Leone|Singapore|Slovakia|Slovenia|Solomon Islands|Somalia|South Africa|South Korea|South Sudan|Spain|Sri Lanka|Sudan|Suriname|Sweden|Switzerland|Syria|Taiwan|Tajikistan|Tanzania|Thailand|Timor-Leste|Togo|Tonga|Trinidad and Tobago|Tunisia|Turkey|Turkmenistan|Tuvalu|Uganda|Ukraine|United Arab Emirates|United Kingdom|United States|Uruguay|Uzbekistan|Vanuatu|Vatican City|Venezuela|Vietnam|Yemen|Zambia|Zimbabwe".split("|");
 
 const ALIASES = {"usa":"United States","us":"United States","america":"United States","united states of america":"United States",
  "uk":"United Kingdom","britain":"United Kingdom","great britain":"United Kingdom","england":"United Kingdom",
@@ -128,6 +158,9 @@ const dateKey = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate
 const dayNum = Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5);
 const override = parseInt(new URLSearchParams(location.search).get("day"),10); // ?day=2 previews a question
 const Q = QUESTIONS[(isNaN(override) ? dayNum : override) % QUESTIONS.length];
+const ROWS = Q.list.map(x=>({name:typeof x==="string"?x:x[0], val:typeof x==="string"?null:x[1]}));
+ROWS.forEach((r,i)=>{ r.rank = (r.val!==null && i>0 && ROWS[i-1].val===r.val) ? ROWS[i-1].rank : i+1; });
+ROWS.forEach((r,i)=>{ r.tie = r.val!==null && ((i>0&&ROWS[i-1].val===r.val)||(i<ROWS.length-1&&ROWS[i+1].val===r.val)); });
 const STORE = "geopolstat:" + dateKey + ":" + QUESTIONS.indexOf(Q);
 
 let guesses = [];
@@ -135,27 +168,32 @@ try { const s = JSON.parse(localStorage.getItem(STORE)); if (Array.isArray(s)) g
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(guesses)); } catch(e){} };
 
 const ordinal = n => { const s=["th","st","nd","rd"], v=n%100; return n+(s[(v-20)%10]||s[v]||s[0]); };
-const total = () => guesses.reduce((t,g)=>t+g.pts,0);
+const FIRST_BONUS = 15;                                   // points taken off for finding the number one position
+const hasFirst = () => guesses.some(g=>g.pos===1);
+const total = () => guesses.reduce((t,g)=>t+g.pts,0) - (hasFirst() ? FIRST_BONUS : 0);
 const done = () => guesses.length >= MAX;
 
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ---------- RENDER ---------- */
 function render(justAdded){
-  const guessed = new Map(guesses.filter(g=>g.pos).map(g=>[g.pos,g]));
+  const gnames = new Set(guesses.map(g=>g.name));
   const board = $("board"), stage = board.parentElement, keep = stage.scrollTop;
   board.textContent = "";
-  Q.list.forEach((name,i)=>{
-    const pos=i+1, li=document.createElement("li");
-    const n=document.createElement("span"); n.className="n"; n.textContent=pos;
+  stage.classList.toggle("full", done());
+  ROWS.forEach((r,i)=>{
+    const pos=r.rank, li=document.createElement("li");
+    const n=document.createElement("span"); n.className="n"; n.textContent=(r.tie?"=":"")+pos;
     const mid=document.createElement("span");
     const pts=document.createElement("span"); pts.className="pts";
-    if (guessed.has(pos)){
+    if (gnames.has(r.name)){
       li.className="hit "+(pos<=3?"top":"mid");
-      mid.className="name"; mid.textContent=name; pts.textContent=pos+(pos===1?" pt":" pts");
-      if (justAdded===pos) li.classList.add("pop");
+      mid.className="name"; mid.textContent=r.name;
+      pts.textContent=(r.val!==null?r.val+" "+(Q.unit||"")+" · ":"")+pos+(pos===1?" pt":" pts");
+      if (justAdded===i+1) li.classList.add("pop");
     } else if (done()){
-      li.className="shown"; mid.className="name"; mid.textContent=name;
+      li.className="shown"; mid.className="name"; mid.textContent=r.name;
+      if (r.val!==null) pts.textContent=r.val+" "+(Q.unit||"");
     } else { mid.className="bar"; mid.setAttribute("aria-label","Hidden"); }
     li.append(n,mid,pts); board.append(li);
   });
@@ -173,39 +211,138 @@ function render(justAdded){
     stage.scrollTo({top: li.offsetTop - (stage.clientHeight - li.offsetHeight)/2, behavior: reduceMotion ? "auto" : "smooth"});
   }
   $("left").textContent = done() ? "Game over" : (MAX-guesses.length)+" of "+MAX+" guesses left";
-  $("score").textContent = guesses.length ? "Score: "+total() : "";
+  $("score").textContent = guesses.length ? "Score: "+total()+(hasFirst()?" (includes \u221215 for 1st place)":"") : "";
   $("in").disabled = $("go").disabled = done();
 
   if (done()){
     const t=total();
     $("result").style.display="block";
-    $("rt").textContent = "You scored "+t+(t===6?" — a perfect game":"");
-    $("rp").textContent = "Lowest is best; the best possible score is 6. A new question arrives tomorrow.";
+    $("rt").textContent = "You scored "+t;
+    $("rp").textContent = (hasFirst() ? "That includes \u221215 for finding the number one position. " : "")+"Lowest is best. A new question arrives tomorrow.";
   }
 }
 
 /* ---------- SAUSAGE SLIDE ---------- */
 const jumble = t => { const a=[...t]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a.join(""); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+const MSG = "You absolute sausage", ABC = "abcdefghijklmnopqrstuvwxyz";
+const roll = (t,p) => [...t].map((c,i)=> c===" " || i < Math.floor(p*t.length) ? c : ABC[Math.floor(Math.random()*26)]).join("");
 async function sausageSlide(){
-  const msg=$("msg"), board=$("board");
-  if (reduceMotion){ msg.textContent="You absolute sausage"; msg.className="sausage"; return; }
-  const locked = [$("in"), $("go")]; locked.forEach(e=>e.disabled=true);
+  const msg=$("msg"), board=$("board"), sa=$("sausage");
+  if (reduceMotion){ msg.textContent=MSG; msg.className="sausage"; return; }
+  msg.textContent=MSG; msg.className="sr";            /* screen-reader text only */
+  const locked=[$("in"),$("go")]; locked.forEach(e=>e.disabled=true);
   const els=[...board.querySelectorAll(".n,.name,.pts")].map(e=>[e,e.textContent]);
   const timer=setInterval(()=>els.forEach(([e,t])=>{ if(t) e.textContent=jumble(t); }),60);
+
+  /* 1. list slides out to the right */
   const out=board.animate([{transform:"translateX(0)"},{transform:"translateX(105%)"}],
     {duration:1000,easing:"ease-in",fill:"forwards"});
   await out.finished;
-  msg.textContent="You absolute sausage"; msg.className="sausage";
+
+  /* 2. message slides in from the left, letters rolling into place */
+  sa.style.display="flex"; sa.textContent=roll(MSG,0);
+  const D=800, t0=performance.now();
+  const rt=setInterval(()=>{ sa.textContent=roll(MSG,Math.min(1,(performance.now()-t0)/D)); },40);
+  const inn=sa.animate([{transform:"translateX(-105%)"},{transform:"translateX(0)"}],
+    {duration:D,easing:"ease-out",fill:"forwards"});
+  await inn.finished; clearInterval(rt); sa.textContent=MSG;
   await sleep(1000);
-  msg.textContent=""; msg.className="";
-  const back=board.animate([{transform:"translateX(105%)"},{transform:"translateX(0)"}],
+
+  /* 3. message leaves to the right, jumbling, as the list returns from the left */
+  const rt2=setInterval(()=>{ sa.textContent=jumble(MSG); },50);
+  const gone=sa.animate([{transform:"translateX(0)"},{transform:"translateX(105%)"}],
+    {duration:1000,easing:"ease-in",fill:"forwards"});
+  const back=board.animate([{transform:"translateX(-105%)"},{transform:"translateX(0)"}],
     {duration:1000,easing:"ease-out"});
-  await back.finished;
-  out.cancel(); clearInterval(timer);
+  await Promise.all([gone.finished,back.finished]);
+
+  out.cancel(); inn.cancel(); gone.cancel();
+  clearInterval(timer); clearInterval(rt2);
+  sa.style.display="none"; sa.textContent="";
   els.forEach(([e,t])=>e.textContent=t);
+  msg.textContent=""; msg.className="";
   if(!done()){ locked.forEach(e=>e.disabled=false); $("in").focus(); }
 }
+
+/* ---------- LEADERBOARD (anonymous) ----------
+   Only the score is stored: no names, no accounts. Players see where they rank, nothing about other people.
+   Fill these in after creating the database (see leaderboard-setup.sql).
+   While they are empty the popup shows clearly-labelled example scores. */
+const LB = { url: "", key: "" };
+const PREVIEW = !isNaN(override);                       // ?day=N previews never touch the real board
+const LBKEY = "d" + (PREVIEW ? override : dayNum) + "q" + QUESTIONS.indexOf(Q);
+const LIVE = !!(LB.url && LB.key) && !PREVIEW;
+const SUBMITTED = STORE + ":lb";
+const lbH = { apikey: LB.key, Authorization: "Bearer " + LB.key };
+const lbQ = "/rest/v1/scores?qkey=eq." + encodeURIComponent(LBKEY);
+const sentAlready = () => { try { return !!localStorage.getItem(SUBMITTED); } catch(e){ return false; } };
+async function lbCount(extra){
+  const r = await fetch(LB.url + lbQ + "&select=id" + (extra||""), {headers: {...lbH, Prefer: "count=exact", Range: "0-0"}});
+  const c = r.headers.get("content-range"); return c ? parseInt(c.split("/")[1],10) : null;
+}
+/* score ranges: below 0 | 0-10 | 10-20 | 20-30 | 30-40 | 40-50 | 50 and over */
+const BUCKETS = ["-10\u20130","0\u201310","10\u201320","20\u201330","30\u201340","40\u201350","50\u2013100+"];
+const FILTERS = ["&score=lt.0","&score=gte.0&score=lt.10","&score=gte.10&score=lt.20","&score=gte.20&score=lt.30","&score=gte.30&score=lt.40","&score=gte.40&score=lt.50","&score=gte.50"];
+const bucketOf = v => v < 0 ? 0 : v >= 50 ? 6 : Math.floor(v/10) + 1;
+function drawChart(counts, you){
+  const NS="http://www.w3.org/2000/svg", W=440, H=270, L=48, R=10, T=38, B=58, pw=W-L-R, ph=H-T-B;
+  const svg=document.createElementNS(NS,"svg");
+  svg.setAttribute("viewBox","0 0 "+W+" "+H); svg.setAttribute("role","img");
+  svg.setAttribute("aria-label","Bar chart of the number of games played in each score range");
+  const el=(tag,attrs,text)=>{ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(text!==undefined) e.textContent=text; svg.append(e); return e; };
+  const max=Math.max(1,...counts);
+  const step=[1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,100000].find(x=>max/x<=5)||100000;
+  const top=Math.ceil(max/step)*step, y=v=>T+ph-(v/top)*ph;
+  for(let v=0; v<=top; v+=step){
+    el("line",{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:"#ccc","stroke-width":1});
+    el("text",{x:L-6,y:y(v)+4,"text-anchor":"end","font-size":11,fill:"currentColor"},v);
+  }
+  el("text",{transform:"translate(12 "+(T+ph/2)+") rotate(-90)","text-anchor":"middle","font-size":11,fill:"currentColor"},"Number of games");
+  const slot=pw/counts.length, bw=slot*0.64;
+  counts.forEach((c,i)=>{
+    const x=L+i*slot+(slot-bw)/2, h=(c/top)*ph, mine=i===you;
+    if(c>0) el("rect",{x,y:y(c),width:bw,height:h,fill:mine?"#1f6f8b":"#9a9a9a"});
+    el("text",{x:x+bw/2,y:y(c)-5,"text-anchor":"middle","font-size":11,fill:"currentColor"},c);
+    if(mine) el("text",{x:x+bw/2,y:y(c)-18,"text-anchor":"middle","font-size":11,"font-weight":"700",fill:"#1f6f8b"},"You \u25BC");
+    el("text",{x:x+bw/2,y:T+ph+16,"text-anchor":"middle","font-size":10.5,fill:"currentColor"},BUCKETS[i]);
+  });
+  el("line",{x1:L,x2:W-R,y1:T+ph,y2:T+ph,stroke:"currentColor","stroke-width":1.5});
+  el("text",{x:L+pw/2,y:H-8,"text-anchor":"middle","font-size":11,fill:"currentColor"},"Score (lower is better)");
+  const box=$("lbchart"); box.textContent=""; box.append(svg);
+}
+async function openBoard(){
+  const d = $("lbd"), t = total(), mine = bucketOf(t);
+  if (!d.open) d.showModal();
+  $("lbme").textContent = "You scored " + t + ".";
+  if (!LIVE){
+    $("lbstatus").textContent = PREVIEW ? "Preview mode: scores aren\u2019t saved. Example chart shown." : "Leaderboard not connected yet. This is an example chart.";
+    drawChart([1,3,8,14,9,5,3], mine);
+    return;
+  }
+  $("lbstatus").textContent = "Loading\u2026"; $("lbchart").textContent = "";
+  try {
+    const [counts, better] = await Promise.all([Promise.all(FILTERS.map(f=>lbCount(f))), lbCount("&score=lt."+t)]);
+    if (better === null || counts.some(c=>c===null)) throw new Error("count");
+    if (!sentAlready()) counts[mine]++;                       // include this game if it hasn't been sent yet
+    const all = counts.reduce((a,b)=>a+b,0);
+    drawChart(counts, mine);
+    $("lbstatus").textContent = "You ranked "+ordinal(better+1)+" of "+all+" games played.";
+  } catch(e){ $("lbstatus").textContent = "Couldn\u2019t load the chart right now."; }
+}
+let submitting = null;
+function autoSubmit(){                       // runs once per finished game, no button needed
+  if (!LIVE || sentAlready()) return Promise.resolve();
+  if (submitting) return submitting;
+  submitting = fetch(LB.url + "/rest/v1/scores", {method:"POST",
+      headers:{...lbH,"Content-Type":"application/json",Prefer:"return=minimal"},
+      body: JSON.stringify({qkey:LBKEY,score:total()})})
+    .then(r=>{ if(!r.ok) throw new Error("post"); try { localStorage.setItem(SUBMITTED,"1"); } catch(e){} })
+    .catch(()=>{ submitting = null; });       // leave unsent; retried next visit
+  return submitting;
+}
+$("lbx").addEventListener("click", ()=>$("lbd").close());
+$("lbbtn").addEventListener("click", openBoard);
 
 /* ---------- GAME ---------- */
 $("f").addEventListener("submit", e=>{
@@ -214,24 +351,33 @@ $("f").addEventListener("submit", e=>{
   const raw=$("in").value, name=LOOKUP.get(norm(raw));
   if (!name){ msg.textContent="“"+raw.trim()+"” isn’t a recognised country. Pick one from the suggestions."; return; }
   if (guesses.some(g=>g.name===name)){ msg.textContent="You already guessed "+name+"."; return; }
-  const idx=Q.list.indexOf(name), pos=idx>=0?idx+1:0;
+  const idx=ROWS.findIndex(r=>r.name===name), pos=idx>=0?ROWS[idx].rank:0;
   guesses.push({name,pos,pts:pos||NA_POINTS}); save();
-  $("in").value=""; render(pos); if(!pos) sausageSlide(); if(!done()) $("in").focus();
+  $("in").value=""; render(idx+1);
+  const anim = pos ? Promise.resolve() : sausageSlide();
+  if (!done()) $("in").focus(); else { const sent = autoSubmit(); anim.then(()=>sleep(1500)).then(()=>sent).then(openBoard); }
 });
 
 $("share").addEventListener("click", async ()=>{
   const sq = guesses.map(g=>!g.pos?"⬛":g.pos<=3?"🟦":"🟨").join("");
-  const text = `GeopolStat ${dateKey}\n${Q.q}\n${sq} Score: ${total()} (best 6)`;
+  const text = `GeopolStat ${dateKey}\n${Q.q}\n${sq} Score: ${total()}`;
   try { await navigator.clipboard.writeText(text); $("share").textContent="Copied"; }
   catch(e){ prompt("Copy your result:", text); }
 });
 
 /* ---------- INIT ---------- */
 $("date").textContent = now.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
-$("q").textContent = Q.q;
+$("head").textContent = Q.head;
+$("q").textContent = "Daily: " + Q.q;
+$("cnt").textContent = ROWS.length;
+if (ROWS.some(r=>r.tie)) $("tie").textContent = " Tied countries share a rank.";
+{ const im=$("picimg");
+  im.onload=()=>{ im.hidden=false; $("ph").hidden=true; $("pic").classList.add("ok"); $("credit").textContent=Q.credit||""; };
+  im.alt=Q.alt||""; im.src=Q.img; }
 $("src").textContent = "Data: "+Q.src+", "+Q.yr+". Rankings are for entertainment and may differ from other sources.";
 const dl=$("cl"); COUNTRIES.forEach(c=>{const o=document.createElement("option"); o.value=c; dl.append(o);});
 render();
+if (done()) autoSubmit();
 </script>
 </body>
 </html>
